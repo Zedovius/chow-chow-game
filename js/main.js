@@ -7,6 +7,7 @@ import { listenToRemote } from './core/Remote.js';
 import { Game } from './core/Game.js';
 import { Events } from './core/events.js';
 import { touch } from './core/activity.js';
+import { ARCADE, fillScreen, keepAwake, onReturn } from './core/arcade.js';
 import { VIEW, setViewTop } from './core/view.js';
 import { CONFIG } from './config.js';
 import { journeyFor, rivalOf, signById } from './world/levels.js';
@@ -177,6 +178,14 @@ document.addEventListener('wheel:sign', ({ detail }) => {
 document.getElementById('pause-button').addEventListener('click', () => game.pause());
 onLanguageChange(() => game.refreshTexts());
 game.start();
+
+// En un celular adentro del gabinete (?arcade=1, ver core/arcade.js)
+if (ARCADE) {
+  keepAwake();
+  fillScreen();
+  onReturn(() => game.showTitle());
+  audio.unlock(); // donde el navegador lo deja (una app instalada), suena sin esperar el primer botón
+}
 
 // Para probar (ver config.js y jefes.html): a un jefe, directo a su pelea con el animal del que es rival;
 // a un animal, directo a jugar con él. Al volver al inicio, a la lista

@@ -13,6 +13,7 @@
     "sonidos": "node tools/sonidos.mjs",
     "musica": "node tools/musica.mjs",
     "publicar": "node tools/publicar.mjs",
+    "app": "node tools/app.mjs",
     "parking": "node tools/publicar.mjs ../../parkingPage/chow-chow",
     "presentacion": "node tools/presentacion.mjs"
   }

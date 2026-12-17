@@ -8,6 +8,25 @@
   <script>
     if (!/(\/|\.html)$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
   </script>
+  <!-- El modo arcade (js/core/arcade.js): ?arcade=1 lo prende y se recuerda; ?arcade=0 lo quita. Aquí, antes de
+       pintar nada, para que la cruceta nunca se vea. La página mide 1600 px de ancho, como en una tele. -->
+  <script>
+    (function () {
+      var KEY = 'chowchow.arcade';
+      var asked = /[?&]arcade(=0)?/.exec(location.search);
+      var on = Boolean(asked) && !asked[1];
+      try {
+        if (!asked) on = localStorage.getItem(KEY) === '1';
+        else if (on) localStorage.setItem(KEY, '1');
+        else localStorage.removeItem(KEY);
+      } catch (error) {
+        // Sin almacenamiento, solo mientras la dirección lo diga
+      }
+      if (!on) return;
+      document.documentElement.setAttribute('data-arcade', '');
+      document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=1600');
+    })();
+  </script>
   <title>Chow Chow</title>
   <meta name="description" content="Un pequeño dragón corre, salta y vuela por los doce animales del zodiaco chino.">
   <meta name="theme-color" content="#0b0b0c">

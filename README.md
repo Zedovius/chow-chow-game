@@ -60,6 +60,51 @@ final o con el nivel esperando el primer salto, el juego regresa solo al menú p
 quien llegue después empiece desde el inicio (`js/core/activity.js`: teclas, toques y botones del
 control cuentan como actividad).
 
+### En un celular como arcade
+
+Un celular adentro del gabinete, con su imagen en una pantalla (por cable) y la palanca y los botones de verdad
+(`js/core/arcade.js`). Se prende abriendo el juego **una vez** con `?arcade=1`; desde entonces se recuerda en ese
+navegador, también al abrirlo desde su icono. `?arcade=0` lo quita. Para quien juega en su celular no cambia nada.
+
+- **Sin cruceta ni FIRE** y a todo el ancho: la página mide 1600 px de ancho aunque la pantalla sea de celular, así que
+  se ve igual que en el arcade con computadora.
+- **La palanca es la de siempre:** el joystick del arcade, que quedó montado girado 90°, se endereza igual que en la
+  computadora (`CABINET_TURN` en `js/core/Gamepad.js`; no se debe cambiar, y una prueba lo cuida).
+- **El interruptor:** mientras haya corriente, la pantalla no se apaga. Sin corriente, el celular la apaga solo, a su
+  tiempo; al volver tras más de un minuto (`awaySeconds`), empieza en el menú.
+- **El ritmo** (`CONFIG.arcade`): 60 cuadros por segundo en pantallas de 60 y 120 Hz, siempre parejos; en un menú que
+  nadie usa, 30. La física no cambia (`core/Loop.js`).
+- **Pantalla completa y acostada:** con un toque en la pantalla, o desde el principio si está instalado.
+
+Necesita `https` (o `localhost`) para que la pantalla no se apague.
+
+#### La app de Android
+
+Por si el navegador del celular no entiende los botones de la palanca: Chrome en Android ignora los de muchas palancas de
+arcade. La app (`android/`) es el mismo juego, completo y sin internet, en modo arcade, y le entrega los botones en el
+orden de la computadora (`PadButtons.java`). Las direcciones pasan tal cual: las endereza el juego, como siempre.
+
+- **Armarla:** `npm run app` → `dist/chow-chow.apk` (en Windows; la primera vez baja unos 440 MB a `android/.herramientas`).
+  Después de cambiar el juego hay que armarla e instalarla otra vez.
+- **Su llave:** `android/llave.p12` se crea sola y no va en git. Guarda una copia: sin ella, para actualizar hay que
+  desinstalar la app, y se pierden los récords.
+- **Instalarla:** pasa el `.apk` al celular, ábrelo y permite «instalar apps desconocidas».
+- **Que se abra sola:** elige Chow Chow como app de inicio (Ajustes → Apps → Apps predeterminadas) y quita el PIN. Para
+  salir, desliza desde arriba y entra a Ajustes.
+- **El interruptor:** con corriente, la pantalla no se apaga; sin corriente, se apaga en el tiempo que diga el celular
+  (conviene el más corto).
+- **Chow Chow botones:** un segundo icono que dice qué manda cada botón y qué entiende el juego.
+- **Celulares viejos:** desde Android 7, con su navegador al día (Chrome 108 o más; Android 7 llega al 119, y Android 8 y 9,
+  al 138). Si está atrasado, la app lo dice: se actualizan Google Chrome y Android System WebView en Play Store. Además,
+  el celular tiene que poder sacar video por su USB-C (DisplayPort); muchos no pueden, aunque sean nuevos.
+- **TV box:** la misma app; sale en el menú de Android TV con su letrero (`android/res/drawable-xhdpi`). Como no tiene
+  batería, la pantalla nunca se apaga por la app. Algunas cajas se duermen tras horas sin uso aunque haya una app abierta
+  (se quita, si deja, en los ajustes de energía).
+- **Que se abra sola en una TV box** (Android TV y Google TV no dejan elegir la pantalla de inicio): abre Chow Chow una vez
+  y después Chow Chow botones; si dice que falta un permiso, OK lleva al ajuste «Mostrar sobre otras apps». Si sale
+  apagado, en la información de la app se permite antes «Ajustes restringidos» (Android 15). Hasta Android 9 no hace falta
+  nada. Con Android Go no se puede: el sistema no da ese permiso (`BootReceiver.java`).
+
 ## Cómo funciona
 
 - **Tu animal** (`js/world/birth.js`, `js/ui/BirthPicker.js`, `js/ui/ZodiacWheel.js`): después del

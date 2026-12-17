@@ -23,6 +23,7 @@ import { FireButton } from './charge.js';
 import { Combo } from './combo.js';
 import { Events } from './events.js';
 import { touch, idleSeconds } from './activity.js';
+import { ARCADE } from './arcade.js';
 import { addScore, loadBoards, placeIn } from './scores.js';
 import { DIFFICULTIES, levelDone, levelsFor, journeyFor, signById } from '../world/levels.js';
 import { Boss } from '../entities/Boss.js';
@@ -161,7 +162,10 @@ export class Game {
     this.bannerTimer = 0;
 
     this.fsm = new StateMachine(this, STATES);
-    this.loop = new Loop((dt) => this.update(dt), (alpha) => this.render(alpha), { onError: (error) => this.recover(error) });
+    this.loop = new Loop((dt) => this.update(dt), (alpha) => this.render(alpha), {
+      onError: (error) => this.recover(error),
+      pace: ARCADE ? () => this.frameGap() : null,
+    });
     this.errors = { count: 0, since: 0 };
 
     document.addEventListener('visibilitychange', () => {
@@ -892,6 +896,12 @@ export class Game {
     this.stage.dataset.move = String(this.fsm.is('playing') && this.moveHint > 0 && !this.player.waiting); // ◀ ▶ de la cruceta
     this.stage.dataset.high = String(this.camera.y < -CONFIG.jumpHeight); // volando alto
     this.input.endStep();
+  }
+
+  /** En el modo arcade, cuántos ms pasan al menos entre un cuadro y otro: más en un menú que nadie usa. */
+  frameGap() {
+    const { gap, calmGap, calmAfter } = CONFIG.arcade;
+    return !this.fsm.is('playing', 'dying') && idleSeconds() >= calmAfter ? calmGap : gap;
   }
 
   /**

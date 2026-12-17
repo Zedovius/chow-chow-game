@@ -1,3 +1,7 @@
 dist/
 node_modules/
 docs/
+# La app de Android (tools/app.mjs): lo que baja, lo que arma y su llave (no compartirla; guardar una copia)
+android/.herramientas/
+android/build/
+android/llave.p12

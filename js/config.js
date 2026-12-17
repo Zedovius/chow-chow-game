@@ -248,6 +248,10 @@ export const CONFIG = {
   // Sin que nadie toque nada este tiempo en una pantalla de espera (la pausa, Game Over, el final o
   // el nivel esperando el primer salto), el juego regresa solo al menú principal (core/activity.js)
   idleSeconds: 180,
+  // El modo arcade (core/arcade.js). Para no calentar el celular, entre un cuadro y otro pasan al menos gap ms: una
+  // pantalla de 60 o 90 Hz se queda igual y una de 120 dibuja uno de cada dos (60 parejos). En un menú, si nadie toca
+  // nada en calmAfter segundos, calmGap: unos 30 por segundo. Al volver tras awaySeconds sin verse, empieza en el menú
+  arcade: { gap: 9.5, calmGap: 28, calmAfter: 30, awaySeconds: 60 },
   deathDelay: 1.4, // segundos cayendo antes del Game Over
   deathSlowdown: 2.5, // al caer, el mundo sigue avanzando y frena así (más alto, frena antes)
 

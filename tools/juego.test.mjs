@@ -1570,3 +1570,76 @@ test('valores: el fondo va más oscuro que los animales, los obstáculos y lo qu
   for (const [id, { src }] of Object.entries(ANIMAL_ART)) if (id !== 'cloud') assert.ok(value(src, 14) > 28, `${id}: ${value(src, 14).toFixed(1)}`);
   for (const [id, { src }] of Object.entries(OBSTACLE_ART)) assert.ok(value(src, 14) > 40, `los obstáculos de ${id}: ${value(src, 14).toFixed(1)}`);
 });
+
+// --- El arcade --------------------------------------------------------------------------
+
+test('la palanca del arcade, montada girada 90°, se endereza al jugar y en los menús se deja como llega', async () => {
+  // Una página de mentira, con lo poco que usa el control: solo se mira hacia dónde entiende cada dirección
+  const before = Object.fromEntries(['window', 'document', 'requestAnimationFrame', 'localStorage'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+  const navigatorBefore = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const fake = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  const title = { hidden: true };
+  fake('window', { addEventListener() {} });
+  fake('document', { documentElement: { toggleAttribute() {} }, querySelector: () => null, getElementById: () => title, activeElement: null });
+  fake('requestAnimationFrame', () => 0);
+  fake('localStorage', { getItem: () => null, setItem() {} });
+  // Como la nombra el navegador en Windows y en Android
+  const pad = { id: 'USB Gamepad (Vendor: 0810 Product: 0001)', index: 0, connected: true, mapping: '', axes: [0, 0], buttons: [] };
+  fake('navigator', { getGamepads: () => [pad] });
+  try {
+    const { GamepadInput } = await import('../js/core/Gamepad.js');
+    // Lo que manda la palanca (sus ejes) al moverla de verdad hacia cada lado
+    const sent = { up: [-1, 0], right: [0, -1], down: [1, 0], left: [0, 1] };
+    const raw = { up: 'left', right: 'up', down: 'right', left: 'down' };
+    const understood = (dir) => {
+      const gamepad = new GamepadInput({ press() {}, release() {} });
+      gamepad.onPress = () => {};
+      pad.axes = sent[dir];
+      return [...gamepad.step()];
+    };
+    for (const dir of Object.keys(sent)) assert.deepEqual(understood(dir), [dir], `jugando, ${dir}`);
+    title.hidden = false;
+    for (const dir of Object.keys(sent)) assert.deepEqual(understood(dir), [raw[dir]], `en el menú, ${dir}`);
+  } finally {
+    for (const [name, value] of [...Object.entries(before), ['navigator', navigatorBefore]]) {
+      if (value) Object.defineProperty(globalThis, name, value);
+      else delete globalThis[name];
+    }
+  }
+});
+
+test('el ritmo del modo arcade: parejo en cualquier pantalla, nunca menos de 60 al jugar y la física igual', async () => {
+  const { Loop } = await import('../js/core/Loop.js');
+  const { gap, calmGap } = CONFIG.arcade;
+  const requestBefore = globalThis.requestAnimationFrame;
+  /** Dos segundos en una pantalla de hz, con los tiempos que da el navegador (tiemblan un poco). */
+  const play = (hz, pace) => {
+    let next = null;
+    globalThis.requestAnimationFrame = (frame) => { next = frame; };
+    const drawn = [];
+    let steps = 0;
+    let now = 0;
+    const loop = new Loop(() => { steps++; }, () => drawn.push(now), { pace });
+    loop.running = true;
+    next = loop.frame;
+    for (let i = 1; i <= hz * 2; i++) {
+      now = (i * 1000) / hz + (i % 3 - 1) * 0.2;
+      next(now);
+    }
+    const gaps = drawn.slice(1).map((at, i) => at - drawn[i]);
+    return { fps: drawn.length / 2, steps, uneven: Math.max(...gaps) - Math.min(...gaps) };
+  };
+  try {
+    for (const [hz, fps] of [[60, 60], [90, 90], [120, 60], [144, 72]]) {
+      const { fps: got, steps, uneven } = play(hz, () => gap);
+      assert.ok(Math.abs(got - fps) <= 1, `${hz} Hz: ${got} cuadros por segundo`);
+      assert.ok(uneven < 1, `${hz} Hz: ningún cuadro dura más que otro`);
+      assert.ok(Math.abs(steps - 120) <= 2, `${hz} Hz: ${steps} pasos en 2 s`);
+      const calm = play(hz, () => calmGap);
+      assert.ok(calm.fps >= 28 && calm.fps <= 31 && calm.uneven < 1, `${hz} Hz, en calma: ${calm.fps}`);
+    }
+    assert.equal(play(120, null).fps, 120, 'sin el modo arcade, como siempre');
+  } finally {
+    globalThis.requestAnimationFrame = requestBefore;
+  }
+});

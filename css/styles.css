@@ -2278,31 +2278,31 @@ textarea {
   }
 }
 
+/* En el modo arcade (un celular adentro del gabinete, js/core/arcade.js) nada de esto cuenta, aunque su pantalla sea
+   táctil. :where no le da más peso a estas reglas: para quien juega en su celular todo sigue igual */
 @media (any-pointer: coarse) {
-  .touch-controls {
+  :where(:root:not([data-arcade])) .touch-controls {
     display: flex;
   }
 
   /* Con pantalla táctil, ▶ es FIRE, abajo (no dentro del juego) */
-  .birth__ok,
-  .wheel__ok {
+  :where(:root:not([data-arcade])) :is(.birth__ok, .wheel__ok) {
     display: none;
   }
 
   /* ▲ ▼ de la fecha: del tamaño de un dedo, aunque la letra sea chica */
-  .birth__step {
+  :where(:root:not([data-arcade])) .birth__step {
     min-width: 44px;
     min-height: 26px;
   }
 
   /* «< Volver», «< Cambiar idioma» y HI RECORDS, también fáciles de tocar */
-  .title-screen__back,
-  .title-screen__board {
+  :where(:root:not([data-arcade])) :is(.title-screen__back, .title-screen__board) {
     min-height: 40px;
   }
 
   /* Debajo del juego caben la cruceta y FIRE */
-  .game {
+  :where(:root:not([data-arcade])) .game {
     width: min(100%, calc((100dvh - 2 * var(--gutter) - 210px) * 8 / 3));
   }
 
@@ -2324,7 +2324,7 @@ textarea {
 /* Celular en horizontal: no cabe nada debajo del juego; la cruceta a la izquierda y FIRE a la
    derecha, donde quedan los pulgares al sostenerlo de lado, y el juego en medio */
 @media (any-pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
-  .game {
+  :where(:root:not([data-arcade])) .game {
     --arm: 46px;
     --pad: 10px;
     --side: calc(var(--arm) * 3 + var(--pad) * 2);
@@ -2338,13 +2338,13 @@ textarea {
     padding: 8px;
   }
 
-  .touch-controls {
+  :where(:root:not([data-arcade])) .touch-controls {
     --arm: 46px;
     --pad: 10px;
     display: contents;
   }
 
-  .stage {
+  :where(:root:not([data-arcade])) .stage {
     grid-column: 2;
     grid-row: 1;
     justify-self: center;
